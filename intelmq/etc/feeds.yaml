@@ -1865,16 +1865,16 @@ providers:
       documentation: https://netapi.com/compromised-urls/
       public: true
     Compromised IPs:
-      description: IPv4 and IPv6 addresses seen in public threat feeds (malware, phishing, attacks)
-        within the last 24 hours, aggregated by NetAPI.
+      description: IPv4 addresses that attacked the sensors of NetAPI Nightwatch, NetAPI's own
+        honeypot network (brute force, exploits, malware downloads, etc.), within the last 48 hours.
       additional_information: Free, no account or token needed, CC BY 4.0. Plain text, one address
-        per line, no header. Updated daily.
+        per line, no header. Updated every hour.
       bots:
         collector:
           module: intelmq.bots.collectors.http.collector_http
           parameters:
             http_url: https://netapi.com/zf-api/f/compromised/ip/live/
-            rate_limit: 86400
+            rate_limit: 3600
             name: __FEED__
             provider: __PROVIDER__
         parser:
@@ -1884,6 +1884,6 @@ providers:
               - source.ip
             defaults_fields:
               classification.type: compromised
-      revision: 2026-10-16
+      revision: 2026-11-04
       documentation: https://netapi.com/compromised-ips/
       public: true
