@@ -1840,3 +1840,92 @@ providers:
               - true
               - false
               - true
+  NetAPI:
+    Phishing Domains:
+      description: Phishing and scam domains, from the CERT Polska list of dangerous
+        domains and from NetAPI's own detection of domains that share name servers, an
+        IP address or a redirect with them, listed within the last 48 hours.
+      additional_information: Free, no account or token needed, CC BY 4.0. CSV with a header.
+        Domains held by sinkholes are left out of this URL (without the sinkholes=0 parameter
+        they are included). extra.threat_type is the source, extra.evidence the shared
+        infrastructure of a related domain. Updated every hour, new domains arrive mostly twice a day.
+      bots:
+        collector:
+          module: intelmq.bots.collectors.http.collector_http
+          parameters:
+            http_url: https://netapi.com/api2/?method=compromised&dataset_type=url&sinkholes=0&format=csv
+            rate_limit: 21600
+            name: __FEED__
+            provider: __PROVIDER__
+        parser:
+          module: intelmq.bots.parsers.generic.parser_csv
+          parameters:
+            skip_header: true
+            columns:
+              - source.fqdn
+              - extra.threat_type
+              - extra.evidence
+              - extra.first_seen
+              - time.source
+            columns_required:
+              - true
+              - true
+              - false
+              - true
+              - true
+            default_fields:
+              classification.type: phishing
+      revision: 2026-11-27
+      documentation: https://netapi.com/compromised-urls/
+      public: true
+    Attacking IPs:
+      description: IPv4 addresses that attacked the sensors of NetAPI's own honeypot network
+        within the last 48 hours. Known research scanners (verified by reverse DNS) are left out.
+      additional_information: Free, no account or token needed, CC BY 4.0. CSV with a header,
+        updated every hour. For the addresses of one or more countries only, add
+        &country=<cc> (two-letter codes, comma separated) to the URL. The category of the
+        address sets classification.type (A infection attempt, B login brute force, C exploit
+        or probe for secrets, D form spam), extra.top_threat and extra.threats name the
+        attack types.
+      bots:
+        collector:
+          module: intelmq.bots.collectors.http.collector_http
+          parameters:
+            http_url: https://netapi.com/api2/?method=compromised&dataset_type=ip&format=csv
+            rate_limit: 3600
+            name: __FEED__
+            provider: __PROVIDER__
+        parser:
+          module: intelmq.bots.parsers.generic.parser_csv
+          parameters:
+            skip_header: true
+            type_translation:
+              A: infected-system
+              B: brute-force
+              C: exploit
+              D: spam
+            columns:
+              - source.ip
+              - extra.first_seen
+              - time.source
+              - classification.type
+              - extra.top_threat
+              - extra.threats
+              - source.geolocation.cc
+              - source.asn
+              - source.as_name
+              - extra.sensors
+            columns_required:
+              - true
+              - true
+              - true
+              - true
+              - false
+              - false
+              - false
+              - false
+              - false
+              - false
+      revision: 2026-11-27
+      documentation: https://netapi.com/compromised-ips/
+      public: true
