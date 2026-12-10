@@ -7,9 +7,11 @@
 Testing File Collector
 """
 import os
+import re
 import unittest
 import fcntl
 
+import intelmq.lib.exceptions as exceptions
 import intelmq.lib.test as test
 import intelmq.lib.utils as utils
 from intelmq.bots.collectors.file.collector_file import FileCollectorBot
@@ -59,6 +61,17 @@ class TestFileCollectorBot(test.BotTestCase, unittest.TestCase):
         f.close()
         self.run_bot(iterations=1)
         self.assertMessageEqual(0, OUTPUT)
+
+    def test_path_does_not_exist(self):
+        """ Test if a missing directory is reported as missing. """
+        missing = os.path.join(os.path.dirname(__file__), 'does-not-exist')
+        with self.assertRaisesRegex(ValueError, "does not exist or could not be accessed: " + re.escape(repr(missing))):
+            self.run_bot(parameters={'path': missing})
+
+    def test_path_is_not_a_directory(self):
+        """ Test if an existing path, which is not a directory, is rejected. """
+        with self.assertRaises(exceptions.InvalidArgument):
+            self.run_bot(parameters={'path': PATH})
 
 
 if __name__ == '__main__':  # pragma: no cover
