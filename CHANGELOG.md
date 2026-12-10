@@ -24,6 +24,7 @@ Please refer to the [NEWS](NEWS.md) for a list of changes which have an affect o
 ### Bots
 #### Collectors
 - `intelmq.bots.collectors.http.collector_http`: Add Chunking parameters to handle big files (PR#2684 by Sebastian Wagner).
+- `intelmq.bots.collectors.file.collector_file`: Say that the directory does not exist or could not be accessed if the configured `path` is missing, instead of reporting a wrong type (PR#2734 by Muhammad Saad, fixes #1653).
 
 #### Parsers
 - `intelmq.bots.parsers.microsoft.parser_ctip`: Use the new field `serverity` instead of `extra.severity` (PR#2662 by Sebastian Wagner).

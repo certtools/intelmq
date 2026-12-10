@@ -41,7 +41,10 @@ class FileCollectorBot(CollectorBot):
     rate_limit: int = 300
 
     def init(self):
-        # Test if path is a directory
+        # Test if path exists and is a directory
+        if not os.path.exists(self.path):
+            raise ValueError("Directory given as parameter 'path' does not exist"
+                             f" or could not be accessed: {self.path!r}.")
         if not os.path.isdir(self.path):
             raise exceptions.InvalidArgument('path', got=self.path,
                                              expected="directory")
