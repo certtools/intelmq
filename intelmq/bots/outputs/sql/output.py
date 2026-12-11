@@ -13,6 +13,8 @@ and thus temporary. We don't want to catch too much, like programming errors
 (missing fields etc).
 """
 
+import re
+
 from intelmq.lib.bot import OutputBot
 from intelmq.lib.mixins import SQLMixin
 
@@ -60,7 +62,10 @@ class SQLOutputBot(OutputBot, SQLMixin):
             # escape JSON-encoded NULL characters. JSON escapes them once, but we need to escape them twice,
             # so that Postgres does not encounter a NULL char while decoding it
             # https://github.com/certtools/intelmq/issues/2203
-            return [value.replace('\\u0000', '\\\\u0000') if isinstance(value, str) else value for value in values]
+            # Consume escaped backslashes as pairs so literal \\u0000 text stays unchanged.
+            return [re.sub(r'\\(?:\\|u0000)',
+                           lambda match: r'\\u0000' if match[0] == r'\u0000' else match[0],
+                           value) if isinstance(value, str) else value for value in values]
         else:
             return list(values)
 
