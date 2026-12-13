@@ -23,7 +23,7 @@ from enum import Enum, auto
 from intelmq import VAR_STATE_PATH
 import intelmq.lib.exceptions as exceptions
 from intelmq import HARMONIZATION_CONF_FILE
-from intelmq.lib import utils
+from intelmq.lib import harmonization, utils
 from intelmq.lib.bot import ExpertBot
 from intelmq.lib.exceptions import MissingDependencyError
 from intelmq.lib.message import Message
@@ -365,6 +365,8 @@ class SieveExpertBot(ExpertBot):
             return op in {"!=", "!~"}
 
         lhs = event[key]
+        if op in ("==", "!="):
+            value = self.sanitize_numeric_comparison(key, value)
         if not isinstance(lhs, str) and op not in ("==", "!="):
             if isinstance(lhs, dict):
                 lhs = json.dumps(lhs)
@@ -377,7 +379,19 @@ class SieveExpertBot(ExpertBot):
         if key not in event:
             return False
 
+        if op == ":in":
+            values = [self.sanitize_numeric_comparison(key, value) for value in values]
         return self._string_multi_op_map[op](event[key], values)
+
+    @staticmethod
+    def sanitize_numeric_comparison(key, value):
+        """Normalize a quoted comparison value for a declared numeric field."""
+        field_type = SieveExpertBot._harmonization.get(key, {}).get("type")
+        if field_type in {"Integer", "Float", "Accuracy", "ASN"}:
+            sanitized = getattr(harmonization, field_type).sanitize(value)
+            if sanitized is not None:
+                return sanitized
+        return value
 
     def process_single_numeric_match(self, key, op, value, event) -> bool:
         if key not in event:
