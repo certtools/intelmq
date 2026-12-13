@@ -208,7 +208,7 @@ class CymruCAPProgramParserBot(ParserBot):
         elif report_type == 'spreaders':  # TODO: verify
             # spreaders|192.0.2.1|ASN|YYYY-MM-DD HH:MM:SS|<URL> [<MD5>]|ASNAME
             event.add('source.url', comment_split[0])
-            if len(comment_split == 2):
+            if len(comment_split) == 2:
                 event.add('malware.hash.md5', comment_split[1])
             event.add('classification.type', 'malware-distribution')
             event.add('classification.identifier', 'spreader')
