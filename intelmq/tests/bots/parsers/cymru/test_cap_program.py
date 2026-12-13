@@ -148,6 +148,39 @@ class TestCymruCAPProgramParserBot(test.BotTestCase, unittest.TestCase):
         self.assertMessageEqual(7, EVENT7)
         self.assertMessageEqual(8, EVENT8)
 
+    def _test_spreader(self, checksum=None):
+        url = 'https://example.org/sample.bin'
+        comments = f'{url} {checksum}' if checksum else url
+        line = (f'spreaders|192.0.2.1|64496|2017-10-31 10:00:07|'
+                f'{comments}|Example AS Name')
+        raw = utils.base64_encode('\n'.join(RAW_LINES[:2] + [line]))
+        self.input_message = REPORT.copy()
+        self.input_message['raw'] = raw
+
+        self.run_bot()
+
+        expected = {'__type': 'Event',
+                    'time.observation': REPORT['time.observation'],
+                    'time.source': '2017-10-31T10:00:07+00:00',
+                    'source.ip': '192.0.2.1',
+                    'source.asn': 64496,
+                    'source.as_name': 'Example AS Name',
+                    'source.url': url,
+                    'classification.type': 'malware-distribution',
+                    'classification.identifier': 'spreader',
+                    'raw': raw,
+                    }
+        if checksum:
+            expected['malware.hash.md5'] = checksum
+        self.assertOutputQueueLen(1)
+        self.assertMessageEqual(0, expected)
+
+    def test_spreader_with_url_only(self):
+        self._test_spreader()
+
+    def test_spreader_with_optional_md5(self):
+        self._test_spreader('d41d8cd98f00b204e9800998ecf8427e')
+
 
 if __name__ == '__main__':  # pragma: no cover
     unittest.main()
