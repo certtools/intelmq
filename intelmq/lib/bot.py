@@ -485,15 +485,17 @@ class Bot:
 
                 if getattr(self, 'testing', False):
                     self.logger.debug('Testing environment detected, returning now.')
-                    return
-
                 # Do rate_limit at the end on success and after the retries
                 # counter has been reset: https://github.com/certtools/intelmq/issues/1431
-                if do_rate_limit:
+                elif do_rate_limit:
                     if self.rate_limit and self.run_mode != 'scheduled':
                         self.__sleep()
                     if self._collector_empty_process and self.run_mode != 'scheduled':
                         self.__sleep(1, log=False)
+
+            # `return` is not allowed in a `finally` block since Python 3.14 (PEP 765)
+            if getattr(self, 'testing', False):
+                return
 
             self.__stats()
             self.__handle_sighup()

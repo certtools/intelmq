@@ -7,7 +7,9 @@
 Tests the Bot class itself.
 """
 import unittest
+import warnings
 
+import intelmq.lib.bot
 import intelmq.lib.test as test
 from intelmq.tests.lib import test_parser_bot
 
@@ -76,6 +78,20 @@ class TestDummyParserBot(test.BotTestCase, unittest.TestCase):
         self.assertEqual(self.pipe.state['test-bot-input-internal'], [])
         self.assertEqual(self.pipe.state['test-bot-input'], [])
         self.assertEqual(self.pipe.state['test-bot-output'], [])
+
+
+class TestBotSource(unittest.TestCase):
+    def test_no_syntax_warning(self):
+        """
+        Compiling the bot module must not warn.
+        Python 3.14 warns about `return` in a `finally` block (PEP 765), which ended up
+        in the log of the first bot test and made it fail.
+        """
+        with open(intelmq.lib.bot.__file__, encoding='utf-8') as handle:
+            source = handle.read()
+        with warnings.catch_warnings():
+            warnings.simplefilter('error', SyntaxWarning)
+            compile(source, intelmq.lib.bot.__file__, 'exec')
 
 
 if __name__ == '__main__':  # pragma: no cover

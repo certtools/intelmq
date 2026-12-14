@@ -16,6 +16,7 @@ Please refer to the [NEWS](NEWS.md) for a list of changes which have an affect o
 ### Configuration
 
 ### Core
+- `intelmq.lib.bot`: Do not `return` from a `finally` block in `Bot.start`, which Python 3.14 reports as a `SyntaxWarning` and which made the bot tests fail (fixes #2732).
 
 ### Development
 
