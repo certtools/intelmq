@@ -344,6 +344,8 @@ class Bot:
         self.__source_pipeline = source_pipeline
         self.__destination_pipeline = destination_pipeline
 
+        testing: bool = getattr(self, 'testing', False)
+
         while True:
             try:
                 if not starting and (error_on_pipeline or error_on_message):
@@ -483,17 +485,17 @@ class Bot:
                         self.logger.info('Shutting down scheduled bot.')
                         self.stop(exitcode=0)
 
-                if getattr(self, 'testing', False):
-                    self.logger.debug('Testing environment detected, returning now.')
-                    return
-
                 # Do rate_limit at the end on success and after the retries
                 # counter has been reset: https://github.com/certtools/intelmq/issues/1431
-                if do_rate_limit:
+                if do_rate_limit and not testing:
                     if self.rate_limit and self.run_mode != 'scheduled':
                         self.__sleep()
                     if self._collector_empty_process and self.run_mode != 'scheduled':
                         self.__sleep(1, log=False)
+
+            if testing:
+                self.logger.debug('Testing environment detected, returning now.')
+                return
 
             self.__stats()
             self.__handle_sighup()
