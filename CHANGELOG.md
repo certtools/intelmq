@@ -16,6 +16,7 @@ Please refer to the [NEWS](NEWS.md) for a list of changes which have an affect o
 ### Configuration
 
 ### Core
+- Drop support for Python 3.9 (EOL), now `>=3.10` is required.
 
 ### Development
 
@@ -40,6 +41,7 @@ Please refer to the [NEWS](NEWS.md) for a list of changes which have an affect o
 - Updates to Contrib and Overview pages (PR#2672 by Sebastian Wagner).
 
 ### Packaging
+- Drop Debian 11 (bullseye) and Ubuntu 20.04 (focal) packages and CI builds, both are EOL.
 
 ### Tests
 - `intelmq.tests.bots.parsers.openphish.test_parser_commercial`: Replace dummy key with more obvious dummy key, generate raw from input (PR#2665 by Sebastian Wagner, fixes #2663).

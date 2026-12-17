@@ -14,6 +14,7 @@ Please refer to the change log for a full list of changes.
 --------------------------------
 
 ### Requirements
+Python `>=3.10` is now required, as Python 3.9 is end-of-life. Debian 11 (bullseye) and Ubuntu 20.04 (focal) are no longer supported.
 
 ### Tools
 
