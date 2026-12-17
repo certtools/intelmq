@@ -23,6 +23,7 @@
         #name: git+http://github.com/certtools/intelmq
         name: /src/intelmq
         executable: pip3
+        extra_args: --break-system-packages  # PEP 668, Debian 12+
     - name: intelmq user
       user:
         name: intelmq
