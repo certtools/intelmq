@@ -16,7 +16,6 @@
       - python3-pip
       - python3-setuptools
       - python3-virtualenv
-      - python-setuptools
       - apache2
       - redis
     - name: Setup intelmq
