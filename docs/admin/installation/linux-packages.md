@@ -15,14 +15,12 @@ This guide provides instructions on how to install IntelMQ and it's components f
 
 Native packages are currently provided for the following Linux distributions:
 
-- **Debian 11** (bullseye)
 - **Debian 12** (bookworm)
 - **openSUSE Tumbleweed**
-- **Ubuntu 20.04** (focal fossa)
 - **Ubuntu 22.04** (jammy jellyfish)
-- **Ubuntu 24.04** (jammy jellyfish)
+- **Ubuntu 24.04** (noble numbat)
 
-### Debian 11 and 12
+### Debian 12
 
 1. First, add the APT repository to the package manager:
 
@@ -48,7 +46,7 @@ zypper refresh
 zypper install intelmq intelmq-api intelmq-manager
 ```
 
-### Ubuntu 20.04, 22.04 and 24.04
+### Ubuntu 22.04 and 24.04
 
 For Ubuntu you must enable the Universe repository which provides community-maintained free and open-source software.
 
@@ -58,7 +56,7 @@ Add the repository to the package manager and install IntelMQ (packages `intelmq
 
 2. Append `universe` to this line:
 ```
-deb http://[...].archive.ubuntu.com/ubuntu/ focal main universe
+deb http://[...].archive.ubuntu.com/ubuntu/ jammy main universe
 ```
 
 3. Next, add the IntelMQ APT Repository for Ubuntu:

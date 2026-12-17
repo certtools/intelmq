@@ -16,6 +16,7 @@ Please refer to the [NEWS](NEWS.md) for a list of changes which have an affect o
 ### Configuration
 
 ### Core
+- Drop support for Python 3.9 (EOL), now `>=3.10` is required.
 
 ### Development
 
@@ -40,8 +41,10 @@ Please refer to the [NEWS](NEWS.md) for a list of changes which have an affect o
 - Updates to Contrib and Overview pages (PR#2672 by Sebastian Wagner).
 
 ### Packaging
+- Drop Debian 11 (bullseye) and Ubuntu 20.04 (focal) packages and CI builds, both are EOL.
 
 ### Tests
+- `intelmq.tests.bots.experts.reverse_dns.test_expert`: Use the IPv6 documentation prefix as address without reverse record, as the previously used address got a PTR record.
 - `intelmq.tests.bots.parsers.openphish.test_parser_commercial`: Replace dummy key with more obvious dummy key, generate raw from input (PR#2665 by Sebastian Wagner, fixes #2663).
 - `intelmq.tests.bots.experts.gethostbyname.test_expert`: Update IP address (PR#2697 by Sebastian Wagner).
 - `intelmq.lib.test`: Support comparing messages with regular expressions, reducing the workload to adapt to frequently changing externally controlled data like AS names and IP addresses (PR#2700 by Sebastian Wagner).
