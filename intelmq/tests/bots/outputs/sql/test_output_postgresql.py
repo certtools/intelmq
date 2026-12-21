@@ -37,6 +37,42 @@ INPUT_NULL = {"__type": "Event",
               }
 
 
+class TestSQLPrepareValues(unittest.TestCase):
+
+    def setUp(self):
+        self.bot = mock.Mock(spec=SQLOutputBot)
+        self.bot._engine_name = SQLOutputBot.POSTGRESQL
+        self.bot.POSTGRESQL = SQLOutputBot.POSTGRESQL
+
+    def test_json_null_and_literal_escape(self):
+        for prefix_length in range(7):
+            with self.subTest(prefix_length=prefix_length):
+                prefix = '\\' * prefix_length
+                payload = {'actual': prefix + '\x00',
+                           'literal': prefix + r'\u0000',
+                           'nested': [r'\u0000', '\x00', 'ordinary text']}
+                encoded = json.dumps(payload)
+                prepared = SQLOutputBot.prepare_values(self.bot, [encoded])[0]
+                self.assertEqual(json.loads(prepared),
+                                 {'actual': prefix + r'\u0000',
+                                  'literal': prefix + r'\u0000',
+                                  'nested': [r'\u0000', r'\u0000', 'ordinary text']})
+
+    def test_preparation_is_idempotent(self):
+        values = [json.dumps({'actual': '\x00', 'literal': r'\u0000'})]
+        prepared = SQLOutputBot.prepare_values(self.bot, values)
+        self.assertEqual(SQLOutputBot.prepare_values(self.bot, prepared), prepared)
+
+    def test_other_values_are_unchanged(self):
+        values = ['plain text', r'\u1234', r'\n', 42, None, False]
+        self.assertEqual(SQLOutputBot.prepare_values(self.bot, tuple(values)), values)
+
+    def test_other_engine_does_not_escape(self):
+        self.bot._engine_name = 'sqlite'
+        values = [json.dumps({'actual': '\x00', 'literal': r'\u0000'}), None]
+        self.assertEqual(SQLOutputBot.prepare_values(self.bot, tuple(values)), values)
+
+
 @test.skip_database()
 class TestSQLOutputBot(test.BotTestCase, unittest.TestCase):
 
@@ -95,6 +131,23 @@ class TestSQLOutputBot(test.BotTestCase, unittest.TestCase):
         self.assertEqual(self.cur.rowcount, 1)
         from_db = {k: v for k, v in self.cur.fetchone().items() if v is not None}
         self.assertEqual(from_db['extra'], {"payload": '{"text": "M41\u0012)3U>\bxӾ6\\u0000\u0013M6M6M4M4]4y]4ӭ4"}'})
+
+    def test_extra_literal_null_escape(self):
+        self.input_message = {"__type": "Event",
+                              "classification.type": "undetermined",
+                              "classification.identifier": "literal-null-escape",
+                              "extra.literal": r'\u0000',
+                              "extra.actual": '\x00'}
+        try:
+            self.run_bot()
+            self.cur.execute('SELECT "extra" FROM tests WHERE "classification.identifier" = %s',
+                             ('literal-null-escape',))
+            self.assertEqual(self.cur.rowcount, 1)
+            self.assertEqual(self.cur.fetchone()['extra'],
+                             {'literal': r'\u0000', 'actual': r'\u0000'})
+        finally:
+            self.cur.execute('DELETE FROM tests WHERE "classification.identifier" = %s',
+                             ('literal-null-escape',))
 
     @classmethod
     def tearDownClass(cls):
