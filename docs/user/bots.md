@@ -3757,6 +3757,10 @@ if :exists source.fqdn { ... }
 if feed.name != 'acme-security' || feed.accuracy == 100 || extra.false_positive == false { ... }
 ```
 
+For fields declared as `Integer`, `Float`, `Accuracy`, or `ASN`, quoted values in `==`, `!=`, and `:in` comparisons
+are sanitized using the field's harmonization type. For example, `source.asn == '64496'` matches the same events as
+`source.asn == 64496`. Fields without a declared numeric harmonization type retain their existing comparison behavior.
+
 - `:contains` matches on substrings ([`str.find`](https://docs.python.org/3/library/stdtypes.html#str.find)).
 
 - `=~` matches strings based on the given regular expression. `!~` is the inverse regular expression match.

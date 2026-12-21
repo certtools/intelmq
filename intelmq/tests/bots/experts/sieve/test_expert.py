@@ -7,6 +7,7 @@
 from pathlib import Path
 import unittest
 import os
+import tempfile
 from datetime import timedelta, datetime
 import intelmq.lib.test as test
 from intelmq.bots.experts.sieve.expert import SieveExpertBot
@@ -299,6 +300,57 @@ class TestSieveExpertBot(test.BotTestCase, unittest.TestCase):
         self.input_message = event
         self.run_bot()
         self.assertMessageEqual(0, event)
+
+    def test_quoted_numeric_comparisons(self):
+        """Quoted values use the field's numeric type without changing events."""
+        cases = (
+            ("source.asn", 64496, "== '64496'", True),
+            ("source.asn", 64496, "!= '64496'", False),
+            ("source.asn", 64496, ":in ['64497', '64496']", True),
+            ("source.asn", 64496, "== 'AS64496'", True),
+            ("destination.port", 0, "== '0'", True),
+            ("source.geolocation.latitude", 0.0, "== '0.0'", True),
+            ("feed.accuracy", 0.0, ":in ['0', '50']", True),
+            ("rtir_id", 9007199254740993, "== '9007199254740993'", True),
+            ("rtir_id", 9007199254740993, "== '9007199254740992'", False),
+            ("source.asn", 64496, "== 'not-a-number'", False),
+            ("source.asn", 64496, "!= 'not-a-number'", True),
+            ("source.asn", 64496, ":in ['not-a-number', '64496']", True),
+            ("source.asn", 64496, ":in ['not-a-number']", False),
+            ("source.asn", 64496, "== '4294967296'", False),
+            ("destination.port", 443, "== '443.5'", False),
+            ("feed.accuracy", 100.0, "== '101'", False),
+            ("feed.name", "064496", "== '64496'", False),
+            ("feed.name", "064496", "== '064496'", True),
+            ("feed.name", "064496", ":in ['64496']", False),
+            ("extra.number", 64496, "== '64496'", False),
+            ("extra.flag", True, "== 'True'", False),
+            ("source.asn", 64496, ":contains '449'", True),
+            ("source.asn", 64496, "=~ '^64496$'", True),
+            ("source.asn", None, "== '64496'", False),
+            ("source.asn", None, "!= '64496'", True),
+            ("source.asn", None, ":in ['64496']", False),
+        )
+        for key, value, comparison, matches in cases:
+            with self.subTest(key=key, value=value, comparison=comparison):
+                with tempfile.TemporaryDirectory() as directory:
+                    rule = Path(directory) / "comparison.sieve"
+                    rule.write_text(
+                        f"if {key} {comparison} {{ add comment = 'matched' }}",
+                        encoding="utf-8",
+                    )
+                    self.sysconfig["file"] = str(rule)
+                    event = EXAMPLE_INPUT.copy()
+                    if value is not None:
+                        event[key] = value
+                    original = event.copy()
+                    self.input_message = original
+                    expected = event.copy()
+                    if matches:
+                        expected["comment"] = "matched"
+                    self.run_bot()
+                    self.assertMessageEqual(0, expected)
+                    self.assertEqual(original, event)
 
     def test_string_not_equal_match(self):
         """Test != string match"""
