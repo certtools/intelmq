@@ -4,10 +4,15 @@
 
 # -*- coding: utf-8 -*-
 
+import re
 import unittest
 
 import intelmq.lib.test as test
-from intelmq.bots.parsers.danger_rulez.parser import BruteForceBlockerParserBot
+from intelmq.bots.parsers.danger_rulez.parser import (
+    REGEX_IP,
+    REGEX_TIMESTAMP,
+    BruteForceBlockerParserBot,
+)
 
 RAW = ("IyBJUAkJCSMgTGFzdCBSZXBvcnRlZAkJCUNvdW50CUlECjIwMy4wLjExMy40OAkJIyAyMDE2LTEx"
        "LTEwIDA5OjExOjAzCQk1NgkxMTAxOTczCjE5OC4xOC4wLjg5CQkjIDIwMTYtMTEtMDUgMDc6MDE6"
@@ -39,6 +44,10 @@ class TestBruteForceBlockerParserBot(test.BotTestCase, unittest.TestCase):
         self.run_bot()
         self.assertMessageEqual(0, OUTPUT1)
         self.assertMessageEqual(1, OUTPUT2)
+
+    def test_precompiled_regexes(self):
+        self.assertIsInstance(REGEX_IP, re.Pattern)
+        self.assertIsInstance(REGEX_TIMESTAMP, re.Pattern)
 
 if __name__ == '__main__':  # pragma: no cover
     unittest.main()

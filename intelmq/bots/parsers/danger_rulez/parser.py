@@ -8,8 +8,8 @@ import re
 from intelmq.lib import utils
 from intelmq.lib.bot import ParserBot
 
-REGEX_IP = "^[^ \t]+"
-REGEX_TIMESTAMP = "# ([^ \t]+ [^ \t]+)"
+REGEX_IP = re.compile(r"^[^ \t]+")
+REGEX_TIMESTAMP = re.compile(r"# ([^ \t]+ [^ \t]+)")
 
 
 class BruteForceBlockerParserBot(ParserBot):
@@ -26,12 +26,12 @@ class BruteForceBlockerParserBot(ParserBot):
 
             event = self.new_event(report)
 
-            match = re.search(REGEX_IP, row)
+            match = REGEX_IP.search(row)
             ip = None
             if match:
                 ip = match.group()
 
-            match = re.search(REGEX_TIMESTAMP, row)
+            match = REGEX_TIMESTAMP.search(row)
             timestamp = None
             if match:
                 timestamp = match.group(1) + " UTC"
