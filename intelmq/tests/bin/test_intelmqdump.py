@@ -213,6 +213,18 @@ class TestIntelMQDump(unittest.TestCase):
         output = self._run_main(["bot-1"])
         self.assertIn("Processing bot-1: empty file", output[0])
 
+    @mock.patch.object(intelmqdump, "input", return_value='q')
+    def test_loading_defaults_failure_does_not_raise(self, _):
+        """If loading the global settings fails, fall back to defaults
+        instead of raising NameError for the undefined `defaults`."""
+        self._prepare_empty_dump('test-1')
+        with mock.patch.object(intelmqdump.intelmqctl, "IntelMQController"), \
+                mock.patch.object(intelmqdump.utils, "get_global_settings",
+                               side_effect=Exception("no defaults")), \
+                mock.patch.object(intelmqdump, "DEFAULT_LOGGING_PATH",
+                                  self.tmp_log_dir.name):
+            output = self._run_main([])
+        self.assertIn("0: test-1 empty file", output[1])
 
 if __name__ == '__main__':  # pragma: no cover
     unittest.main()
