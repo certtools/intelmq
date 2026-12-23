@@ -47,6 +47,7 @@ Please refer to the [NEWS](NEWS.md) for a list of changes which have an affect o
 - `intelmq.lib.test`: Support comparing messages with regular expressions, reducing the workload to adapt to frequently changing externally controlled data like AS names and IP addresses (PR#2700 by Sebastian Wagner).
 
 ### Tools
+- `intelmq.bin.intelmqdump`: Fix exception when loading the defaults fails in an incomplete setup (by Aaqil Mohamed, fixes #2702).
 - `intelmq.lib.bot_debugger`:  Optionally read input messages from stdin instead of parameter value (PR#2678 by Sebastian Wager).
 
 ### Contrib
