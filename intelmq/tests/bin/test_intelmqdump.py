@@ -213,6 +213,33 @@ class TestIntelMQDump(unittest.TestCase):
         output = self._run_main(["bot-1"])
         self.assertIn("Processing bot-1: empty file", output[0])
 
+    @skip_installation()
+    @mock.patch.object(intelmqdump, "input", return_value='q')
+    def test_falls_back_to_stream_logging_without_log_file_access(self, _):
+        """Without write access to the log file, log to the stream only
+        instead of crashing, see #2529"""
+        self._prepare_empty_dump("test-1")
+        self.global_config = {"logging_path": self.tmp_log_dir.name,
+                              "logging_level": "DEBUG"}
+        real_log = intelmqdump.utils.log
+
+        def log(name, *args, log_path=None, **kwargs):
+            if log_path is not False:
+                raise PermissionError(13, 'Permission denied', f'{log_path}/{name}.log')
+            return real_log(name, *args, log_path=False, **kwargs)
+
+        with mock.patch.object(intelmqdump.utils, "log", side_effect=log) as log_mock:
+            output = self._run_main([])
+
+        self.assertIn("0: test-1 empty file", output[1])
+        self.assertEqual(log_mock.call_args.kwargs["log_level"], "DEBUG")
+
+    @mock.patch.object(intelmqdump.utils, "drop_privileges", return_value=False)
+    def test_stops_if_dropping_privileges_fails(self, _):
+        with self.assertRaises(SystemExit) as context:
+            intelmqdump.main([])
+        self.assertIn("Dropping privileges did not work", str(context.exception.code))
+
 
 if __name__ == '__main__':  # pragma: no cover
     unittest.main()

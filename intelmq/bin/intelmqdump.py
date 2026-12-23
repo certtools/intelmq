@@ -193,9 +193,14 @@ def main(argv=None):
     except Exception:
         log_level = DEFAULT_LOGGING_LEVEL
 
+    # Become the intelmq user before the log file is opened, like intelmqctl does
+    if not utils.drop_privileges():
+        sys.exit(red('IntelMQ must not run as root. Dropping privileges did not work.'))
+
     try:
+        log_level = defaults.get('logging_level', DEFAULT_LOGGING_LEVEL)
         logger = utils.log('intelmqdump',
-                           log_level=defaults.get('logging_level', DEFAULT_LOGGING_LEVEL),
+                           log_level=log_level,
                            log_max_size=defaults.get("logging_max_size", 0),
                            log_max_copies=defaults.get("logging_max_copies", None),
                            log_path=defaults.get("logging_path", DEFAULT_LOGGING_PATH))
