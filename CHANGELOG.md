@@ -47,6 +47,7 @@ Please refer to the [NEWS](NEWS.md) for a list of changes which have an affect o
 - `intelmq.lib.test`: Support comparing messages with regular expressions, reducing the workload to adapt to frequently changing externally controlled data like AS names and IP addresses (PR#2700 by Sebastian Wagner).
 
 ### Tools
+- `intelmq.bin.intelmqdump`: Drop privileges before opening the log file and fall back to logging to the stream only, instead of crashing, if the log file is not writable (PR#2743 by Ahmad Bin Tahir, fixes #2529).
 - `intelmq.lib.bot_debugger`:  Optionally read input messages from stdin instead of parameter value (PR#2678 by Sebastian Wager).
 
 ### Contrib
