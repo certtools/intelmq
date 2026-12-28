@@ -176,6 +176,17 @@ class TestKeyValueParserBot(test.BotTestCase, unittest.TestCase):
         self.run_bot(parameters=PARAMETERS[8])
         self.assertMessageEqual(0, EVENTS[8])
 
+    def test_timestamp_invalid(self):
+        """
+        An invalid timestamp is ignored and logged.
+        """
+        raw = 'srcip=192.0.2.1 type=test timestamp=invalid'
+        self.input_message = {**REPORTS[8], 'raw': utils.base64_encode(raw)}
+        self.run_bot(parameters=PARAMETERS[8], allowed_warning_count=1)
+        self.assertLogMatches("Could not parse value 'invalid' of key 'timestamp' for 'time.source'. "
+                              f"Ignoring this key in line {raw!r}.", levelname='WARNING')
+        self.assertMessageEqual(0, {**EVENTS[0], 'raw': utils.base64_encode(raw)})
+
 
 if __name__ == '__main__':  # pragma: no cover
     unittest.main()

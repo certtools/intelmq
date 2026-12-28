@@ -64,9 +64,9 @@ class KeyValueParserBot(ParserBot):
                     else:
                         value = parse(value, fuzzy=True).isoformat() + " UTC"
                 except ValueError:
+                    self.logger.warning("Could not parse value %r of key %r for 'time.source'."
+                                        " Ignoring this key in line %r.", value, key, row)
                     value = None  # Will be ignored by event.add()
-                    self.logger.warning("Could not parse key %r for 'time.source'."
-                                        " Ignoring this key in line %r.", (value, row))
             if key in self.keys:
                 event.add(self.keys[key], value, raise_failure=False)
         event.add("raw", self.recover_line(row))
