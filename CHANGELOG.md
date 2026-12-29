@@ -32,6 +32,7 @@ Please refer to the [NEWS](NEWS.md) for a list of changes which have an affect o
 #### Experts
 
 #### Outputs
+- `intelmq.bots.outputs.sql.output`: Pass query parameters as tuple instead of list, fixing inserts with MSSQL (fixes #2255).
 - `intelmq.bots.outputs.smtp_batch.output`:
   - Ignore parameter `bot_id` for parsing parameters (PR#2692 by Lukas Heindl, fixes #2666).
   - Fix CLI overwriting params over the defaults (PR#2699 by Edvard Rejthar).

@@ -60,9 +60,9 @@ class SQLOutputBot(OutputBot, SQLMixin):
             # escape JSON-encoded NULL characters. JSON escapes them once, but we need to escape them twice,
             # so that Postgres does not encounter a NULL char while decoding it
             # https://github.com/certtools/intelmq/issues/2203
-            return [value.replace('\\u0000', '\\\\u0000') if isinstance(value, str) else value for value in values]
+            return tuple(value.replace('\\u0000', '\\\\u0000') if isinstance(value, str) else value for value in values)
         else:
-            return list(values)
+            return tuple(values)
 
 
 BOT = SQLOutputBot

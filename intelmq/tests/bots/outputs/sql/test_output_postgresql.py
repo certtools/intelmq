@@ -146,7 +146,7 @@ class TestPostgreSQLOutputBot(test.BotTestCase, unittest.TestCase):
         values = [json.dumps({"special": "foo\x00bar"})]
         self.prepare_bot(prepare_source_queue=False)
         output = self.bot.prepare_values(values)
-        self.assertEqual(output, ['{"special": "foo\\\\u0000bar"}'])
+        self.assertEqual(output, ('{"special": "foo\\\\u0000bar"}',))
 
     def test_execution_error(self):
         """
