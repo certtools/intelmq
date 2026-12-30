@@ -24,6 +24,7 @@ from intelmq import (DEFAULT_LOGGING_LEVEL,  # noqa: F401
                      RUNTIME_CONF_FILE, VAR_RUN_PATH, STATE_FILE_PATH,
                      DEFAULT_LOGGING_PATH, __version_info__,
                      CONFIG_DIR, ROOT_DIR)
+from intelmq.lib import utils
 from intelmq.lib.bot_debugger import BotDebugger
 from intelmq.lib.datatypes import ReturnType, MESSAGES, ERROR_MESSAGES
 from intelmq.lib.exceptions import MissingDependencyError
@@ -106,6 +107,9 @@ class IntelMQProcessManager(ProcessManagerInterface):
     def bot_run(self, bot_id, run_subcommand=None, console_type=None, message_action_kind=None, dryrun=None, msg=None, show_sent=None, loglevel=None):
         pid = self.__check_pid(bot_id)
         module = self._runtime_configuration[bot_id]['module']
+        if utils.get_bot_module_name(module) is None:
+            self._log_bot_error("not found", bot_id)
+            return 1, f"Module {module!r} of bot {bot_id!r} not found."
         status = self.__status_process(pid, module, bot_id) if pid else False
         if pid and status is True:
             self._logger.info("Main instance of the bot is running in the background and will be stopped; "

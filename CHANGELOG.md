@@ -16,6 +16,7 @@ Please refer to the [NEWS](NEWS.md) for a list of changes which have an affect o
 ### Configuration
 
 ### Core
+- `intelmq.lib.processmanager`: `intelmqctl run` logs a clear error message and does not crash if the module of the bot does not exist (fixes #2624).
 
 ### Development
 
