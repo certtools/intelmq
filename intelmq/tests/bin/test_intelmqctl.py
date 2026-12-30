@@ -116,6 +116,19 @@ class TestIntelMQController(unittest.TestCase):
             self._load_default_runtime()
             self.assertEqual((0, 'success'), self.intelmqctl.check(no_connections=True, check_executables=False))
 
+    def test_run_non_existing_module(self):
+        """ intelmqctl run should give a clear error message if the bot's module does not exist, #2624 """
+        with TemporaryDirectory() as piddir, \
+                mock.patch.multiple(ctl.IntelMQProcessManager, PIDDIR=piddir, PIDFILE=os.path.join(piddir, '{}.pid')):
+            manager = ctl.IntelMQProcessManager(self.intelmqctl, self.BOT_CONFIG, self.intelmqctl._logger, ctl.ReturnType.TEXT, False)
+            with self.assertLogs(self.intelmqctl._logger, 'ERROR') as captured:
+                retval, output = manager.bot_run('test-bot')
+            self.assertEqual(os.listdir(piddir), [])
+
+        self.assertEqual(retval, 1)
+        self.assertIn('executable cannot be found', captured.output[0])
+        self.assertIn("'sys'", output)
+
     @skip_installation()
     @mock.patch.object(ctl.importlib, "import_module", mock.Mock(side_effect=SyntaxError))
     def test_check_handles_syntaxerror_when_importing_bots(self):
