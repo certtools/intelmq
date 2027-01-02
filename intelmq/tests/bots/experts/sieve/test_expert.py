@@ -6,7 +6,9 @@
 
 from pathlib import Path
 import unittest
+import unittest.mock as mock
 import os
+import tempfile
 from datetime import timedelta, datetime
 import intelmq.lib.test as test
 from intelmq.bots.experts.sieve.expert import SieveExpertBot
@@ -1898,6 +1900,48 @@ class TestSieveExpertBot(test.BotTestCase, unittest.TestCase):
         self.input_message = event
         self.run_bot()
         self.assertMessageEqual(0, expected)
+
+    def check_sieve(self, content):
+        """Run the check method of the bot on a sieve file with the given content"""
+        harmonization = {"event": self.harmonization["event"]}
+        with tempfile.TemporaryDirectory() as directory:
+            sieve_file = Path(directory) / "filter.sieve"
+            sieve_file.write_text(content)
+            with mock.patch(
+                "intelmq.lib.utils.load_configuration", return_value=harmonization
+            ):
+                return SieveExpertBot.check({"file": str(sieve_file)})
+
+    def test_check_undeclared_variables(self):
+        """Test that check rejects variables used before their first assignment"""
+        for content in (
+            "add! extra.email = $foo",
+            "add! extra.email = $foo\n$foo = source.abuse_contact",
+            "$bar = source.abuse_contact\nadd! extra.email = $foo",
+            "if $foo == 'abuse@example.com' { drop }",
+            "if comment == $foo { drop }",
+            "if comment :in ['bar', $foo] { drop }",
+            "if :exists comment { add! extra.email = $foo }",
+        ):
+            with self.subTest(content=content):
+                result = self.check_sieve(content)
+                self.assertEqual(len(result), 1)
+                self.assertEqual(result[0][0], "error")
+                self.assertIn(
+                    "Sieve variable $foo used before definition.", result[0][1]
+                )
+
+    def test_check_declared_variables(self):
+        """Test that check accepts variables with a preceding assignment"""
+        for content in (
+            "",
+            "add! comment = 'foo'",
+            "$foo = source.abuse_contact\nadd! extra.email = $foo",
+            "$foo = comment\nif source.abuse_contact :in ['bar', $foo] { drop }",
+            "if :exists comment { $foo = comment }\nadd! extra.email = $foo",
+        ):
+            with self.subTest(content=content):
+                self.assertIsNone(self.check_sieve(content))
 
 
 if __name__ == "__main__":  # pragma: no cover

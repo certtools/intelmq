@@ -97,7 +97,8 @@ class SieveExpertBot(ExpertBot):
                 raise ValueError(f'File does not exist: {parameters["file"]!r}')
 
             try:
-                metamodel.model_from_file(parameters["file"])
+                model = metamodel.model_from_file(parameters["file"])
+                SieveExpertBot.validate_variables(model)
             except TextXError as e:
                 raise ValueError(
                     f'Could not process sieve file {parameters["file"]!r}. Error in ({e.line}, {e.col}).'
@@ -571,6 +572,35 @@ class SieveExpertBot(ExpertBot):
         except ValueError:
             position = SieveExpertBot.get_linecol(ipaddr, as_dict=True)
             raise TextXSemanticError(f"Invalid IP address: {ipaddr.value}.", **position)
+
+    @staticmethod
+    def validate_variables(model) -> None:
+        """Validates that no variable is used before its first assignment in the sieve file.
+
+        Statements are executed in the order of the file, so a variable without any preceding assignment can never be
+        defined. Assignments in conditional branches are accepted, as the matching branches are only known at runtime.
+
+        Raises:
+            TextXSemanticError: when a variable is used without a preceding assignment.
+        """
+        if not model:  # empty rules file results in empty string
+            return
+
+        assigned = {
+            id(action.var)
+            for action in textx.model.get_children_of_type("VarSetAction", model)
+        }
+        variables = textx.model.get_children_of_type("Variable", model)
+        defined = set()
+        for variable in sorted(variables, key=lambda var: var._tx_position):
+            if id(variable) in assigned:
+                defined.add(variable.value)
+            elif variable.value not in defined:
+                position = SieveExpertBot.get_linecol(variable, as_dict=True)
+                raise TextXSemanticError(
+                    f"Sieve variable {variable.value} used before definition.",
+                    **position,
+                )
 
     @staticmethod
     def get_linecol(model_obj, as_dict=False):
