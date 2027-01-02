@@ -26,7 +26,7 @@ import socket
 
 from typing import Tuple
 from intelmq.lib.bot import ExpertBot
-from intelmq.lib.harmonization import URL
+from intelmq.lib.harmonization import IPAddress, URL
 from intelmq.lib.exceptions import InvalidArgument
 
 
@@ -58,6 +58,7 @@ class GethostbynameExpertBot(ExpertBot):
 
     def process(self):
         event = self.receive_message()
+        events = [event]
 
         for target in ("source.", "destination."):
             fqdn, url, ip = (event.get(target + k) for k in ("fqdn", "url", "ip"))
@@ -69,18 +70,33 @@ class GethostbynameExpertBot(ExpertBot):
             if not fqdn:
                 continue
             try:
-                ip = socket.gethostbyname(fqdn)
+                addrinfo = socket.getaddrinfo(fqdn, None)
             except socket.gaierror as exc:
                 if exc.args[0] in self.ignore:
                     self.logger.debug('Ignored error %r for hostname %r.',
                                       exc.args[0], fqdn)
-                    pass
                 else:
                     raise
             else:
-                event.add(target + "ip", ip, raise_failure=False, overwrite=self.overwrite)
+                ips = []
+                seen = set()
+                for entry in addrinfo:
+                    resolved_ip = IPAddress.sanitize(entry[4][0])
+                    if resolved_ip and IPAddress.is_valid(resolved_ip) and resolved_ip not in seen:
+                        seen.add(resolved_ip)
+                        ips.append(resolved_ip)
 
-        self.send_message(event)
+                if ips:
+                    new_events = []
+                    for ev in events:
+                        for resolved_ip in ips:
+                            new_event = ev.copy()
+                            new_event.add(target + "ip", resolved_ip, raise_failure=False, overwrite=self.overwrite)
+                            new_events.append(new_event)
+                    events = new_events
+
+        for out_event in events:
+            self.send_message(out_event)
         self.acknowledge_message()
 
 

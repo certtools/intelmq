@@ -3047,8 +3047,9 @@ to `{"contact": "source.abuse_contact"}`.
 This bot resolves to IP address (`source.ip` and `destination.ip`). Can possibly use also the `source.url`
 and `destination.url` for extracting FQDN.
 
-This bot resolves the DNS name (`source.fqdn` and `destination.fqdn`) using the `gethostbyname` syscall to an IP
-address (`source.ip` and `destination.ip`). The following gaierror resolution errors are ignored and treated as if the
+This bot resolves the DNS name (`source.fqdn` and `destination.fqdn`) using `socket.getaddrinfo` to all resolved IPv4
+and IPv6 addresses (`source.ip` and `destination.ip`), emitting one event per resolved address (or one per
+source/destination combination when both resolve to multiple addresses). The following gaierror resolution errors are ignored and treated as if the
 hostname cannot be resolved:
 
 * `-2`/`EAI_NONAME`: NAME or SERVICE is unknown
